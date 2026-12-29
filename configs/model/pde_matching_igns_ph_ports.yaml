@@ -1,0 +1,79 @@
+# @package _global_
+# PH-v1.1: M=I (p≡q̇), SPD R, geometry→V(q), u_ext only (r_geo default 0),
+# conservative warmup, split integrator.
+
+defaults:
+  - default
+
+model:
+  name: PDEMatching
+  dynamic_name: igns_ph_ports
+  warmup_steps: 0
+  stop_gradient_at_step: 0
+  use_relative_timestep: True
+
+  dynamic_config:
+    hidden_dim: 128
+    num_layers: ${dataset.window_size}
+    num_enc_layers: 1
+    num_dec_layers: 1
+    dropout: 0.0
+    activation: relu
+    mp_activation: tanh
+    aggr: mean
+    shared_layers: True
+    bias: True
+    epsilon: 0.1
+    doubled_dim: False
+    final_state: pq
+    weight_matrix_scale: 10.0
+    damping_factor: 1.0
+    external_force_factor: 0.0
+    using_symplectic_integrator: True
+    geo_damp_factor: 1.0
+    geo_potential_factor: 1.0
+    ext_port_factor: 1.0
+    # Keep 0: do NOT put geometry back into a forcing bucket.
+    geo_force_factor: 0.0
+    contact_port_factor: 1.0
+    use_geo_potential: true
+    # Sphere/Plate-v2: enable via launcher.
+    use_contact_port: false
+    use_force_hub: false
+    # Zero-init force/contact-edge residual (FB-inspired; default off).
+    use_force_edge_port: false
+    # Structural: ForceAware msgs in ∇H; state-coupled R; activity rewire topo.
+    use_force_aware_msg: false
+    # Inject Plate load vector (properties[..., -3:]) into ForceAware force edges.
+    use_force_load_feat: false
+    use_state_R: false
+    state_R_rank: 8
+    use_activity_rewire: false
+    activity_rewire_topk_frac: 0.1
+    use_contact_clique: false
+    contact_clique_to_mesh: true
+    # Stretch gate on GeoPotential (default off; Plate-v13 blew train≈14).
+    use_strain_gate: false
+    # Mesh-edge ±impulse residual (momentum action–reaction); default off.
+    use_action_reaction: false
+    # Gate AR to contact-patch 1-ring (Sphere vel knife); default off.
+    action_reaction_contact_local: false
+    use_soft_longrange: true
+    soft_knn: 8
+    soft_knn_far: 8
+    use_mlp_far: true
+    use_soft_activity_bias: false
+    soft_activity_bias_scale: 1.0
+    use_soft_pos_delta: true
+    soft_knn_refresh: 4
+    use_mesh_hub: false
+    # Activity hub (default off): top-k ||p|| → broadcast; DiffLR marker activity_hub.
+    use_activity_hub: false
+    activity_hub_topk_frac: 0.1
+    # Soft-q → p bridge (mse_vel); DiffLR marker m_from_q.
+    use_mom_bridge: true
+    mom_bridge_gate_bias: -2.0
+    # Set equal to model.warmup_steps in launchers (e.g. 50 Plate / 20 Sphere).
+    conservative_warmup_steps: 0
+    ext_force_kwargs:
+      aggr: AttentionalAggregation
